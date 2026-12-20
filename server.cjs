@@ -2,10 +2,12 @@ const fs = require("fs"),
   os = require("os"),
   path = require("path"),
   http = require("http"),
-  { spawn } = require("child_process"),
-  { chromium } = require("./tools/node_modules/playwright-core");
-const url = "http://127.0.0.1:17843",
-  presets = require("./预置素材/presets.json").presets;
+  { spawn, execFileSync } = require("child_process"),
+  { chromium } = require("./tools/node_modules/playwright-core"),
+  { version } = require("./version.json");
+let port = Number(process.env.MUGE_PORT || 17843),
+  url = `http://127.0.0.1:${port}`;
+const presets = require("./预置素材/presets.json").presets;
 const files = new Set([
   "index.html",
   "style.css",
@@ -16,15 +18,78 @@ const files = new Set([
     "预置素材/" + x.audio.file,
   ]),
 ]);
+function firstFile(list) {
+  for (const p of list.filter(Boolean))
+    try {
+      if (fs.statSync(p).isFile()) return p;
+    } catch {}
+  return "";
+}
+function findEdge() {
+  const roots = [
+    process.env["PROGRAMFILES(X86)"],
+    process.env.PROGRAMFILES,
+    process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Microsoft"),
+  ];
+  const local = firstFile(
+    roots.flatMap((r) =>
+      r
+        ? [
+            path.join(r, "Microsoft", "Edge", "Application", "msedge.exe"),
+            path.join(r, "Edge", "Application", "msedge.exe"),
+          ]
+        : [],
+    ),
+  );
+  if (local) return local;
+  for (const hive of ["HKLM", "HKCU"]) {
+    try {
+      const out = execFileSync(
+        "reg",
+        [
+          "query",
+          `${hive}\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\App Paths\\msedge.exe`,
+          "/ve",
+        ],
+        { encoding: "utf8", windowsHide: true, stdio: ["ignore", "pipe", "ignore"] },
+      );
+      const hit = /REG_SZ\s+(.+?\.exe)/i.exec(out);
+      const exe = hit && firstFile([hit[1].trim().replace(/^"|"$/g, "")]);
+      if (exe) return exe;
+    } catch {}
+  }
+  return "";
+}
+function findFfmpeg() {
+  const local = firstFile([
+    process.env.MUGE_FFMPEG,
+    path.join(__dirname, "runtime", "ffmpeg.exe"),
+    path.join(__dirname, "runtime", "ffmpeg", "bin", "ffmpeg.exe"),
+    path.join(__dirname, "runtime", "ffmpeg", "ffmpeg.exe"),
+    path.join(__dirname, "tools", "ffmpeg", "ffmpeg.exe"),
+  ]);
+  if (local) return local;
+  try {
+    execFileSync("ffmpeg", ["-version"], {
+      windowsHide: true,
+      stdio: ["ignore", "ignore", "ignore"],
+    });
+    return "ffmpeg";
+  } catch {}
+  return "";
+}
+const edgePath = findEdge(),
+  ffmpegPath = findFfmpeg();
 function ff(args, cwd) {
   return new Promise((ok, no) => {
-    const proc = spawn("ffmpeg", ["-v", "error", ...args], {
+    if (!ffmpegPath) return no(Error("找不到 FFmpeg，无法导出 MP4。"));
+    const proc = spawn(ffmpegPath, ["-v", "error", ...args], {
       cwd,
       windowsHide: true,
     });
     let log = "";
     proc.stderr.on("data", (b) => (log += b));
-    proc.on("error", no);
+    proc.on("error", (e) => no(Error("FFmpeg 启动失败：" + e.message)));
     proc.on("close", (code) => (code ? no(Error(log.slice(-800))) : ok()));
   });
 }
@@ -42,7 +107,10 @@ async function render({ p, faces, clips, w, h }, dir) {
     if (!Number.isFinite(x) || x < 0 || x > 86400) throw Error("参数无效");
     return x;
   };
-  const browser = await chromium.launch({ channel: "msedge", headless: true });
+  const browser = await chromium.launch({
+    ...(edgePath ? { executablePath: edgePath } : { channel: "msedge" }),
+    headless: true,
+  });
   let time = 0,
     n = 0,
     list = "",
@@ -161,9 +229,10 @@ async function render({ p, faces, clips, w, h }, dir) {
 let busy = false;
 const server = http.createServer(async (req, res) => {
   try {
-    if (req.headers.host !== "127.0.0.1:17843") throw Error("地址不符");
+    if (req.headers.host !== `127.0.0.1:${port}`) throw Error("地址不符");
     const file = decodeURIComponent(req.url.slice(1)) || "index.html";
     res.setHeader("Cache-Control", "no-store");
+    res.setHeader("X-Muge-Version", version);
     res.setHeader("X-Frame-Options", "DENY");
     if (
       file === "render" &&
@@ -233,20 +302,56 @@ const server = http.createServer(async (req, res) => {
   }
 });
 function open() {
-  spawn(
-    "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
-    ["--app=" + url],
-    { windowsHide: true, detached: true, stdio: "ignore" },
-  ).unref();
+  if (edgePath) {
+    try {
+      spawn(edgePath, ["--app=" + url], {
+        windowsHide: true,
+        detached: true,
+        stdio: "ignore",
+      }).unref();
+      return;
+    } catch {}
+  }
+  spawn("cmd", ["/c", "start", "", url], {
+    windowsHide: true,
+    detached: true,
+    stdio: "ignore",
+  }).unref();
 }
 if (require.main === module) {
-  server.on("error", (e) => {
-    if (e.code === "EADDRINUSE") open();
-    else throw e;
+  server.on("error", async (e) => {
+    if (e.code === "EADDRINUSE") {
+      const response = await fetch(url, {
+        method: "HEAD",
+        redirect: "error",
+        signal: AbortSignal.timeout(2000),
+      }).catch(() => null);
+      if (!response?.ok || response.headers.get("X-Muge-Version") !== version) {
+        console.error(`端口 ${port} 被旧版幕格或其他程序占用，未打开 v${version}。`);
+        console.error("请先保存工程，关闭旧版的黑色服务窗口，再双击新版「启动幕格.cmd」。");
+        process.exitCode = 4;
+        return;
+      }
+      console.log("编辑器已经在运行，正在打开现有窗口：" + url);
+      if (!process.env.MUGE_NO_OPEN) open();
+      process.exitCode = 3;
+    } else if (e.code === "EACCES" || e.code === "EPERM") {
+      console.error(`端口 ${port} 无法使用，请先保存工程并关闭旧版服务窗口后重试。`);
+      process.exit(4);
+    } else throw e;
   });
-  server.listen(17843, "127.0.0.1", () => {
-    console.log("MuGe editor: " + url + "  |  Keep this window open.");
-    open();
+  server.listen(port, "127.0.0.1", () => {
+    port = server.address().port;
+    url = `http://127.0.0.1:${port}`;
+    console.log("幕格编辑器已启动：" + url);
+    console.log("请保持这个窗口开启，关闭即停止服务。");
+    if (!edgePath)
+      console.log(
+        "未找到 Microsoft Edge，已改用默认浏览器。若窗口没有弹出，请手动访问上面的地址。",
+      );
+    if (!ffmpegPath)
+      console.log("未找到 FFmpeg，编辑和导出 JSON / HTML 可正常使用，导出 MP4 会失败。");
+    if (!process.env.MUGE_NO_OPEN) open();
   });
 }
-module.exports = { server, url, chromium };
+module.exports = { server, url, chromium, edgePath, ffmpegPath };

@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { version } from "./version.json";
 import {
   Stage,
   independent,
@@ -15,6 +16,8 @@ import {
 } from "./core";
 declare const PLAYER: string, STYLE: string;
 declare const REACTIONS: string[];
+
+document.title += ` v${version}`;
 
 // Seconds in OMG音效.mp3. Follow the media clock even when rendering stalls.
 const breaths = [
@@ -199,6 +202,7 @@ async function boot() {
       image: "预置素材/" + x.image,
       music: "预置素材/" + x.audio.file,
       cue: x.audio.startAt,
+      trimDb: ({"01":-7.5,"02":1.4,"03":-7.7,"04":-5.6,"05":-7.4,"06":2.0,"07":-3.8,"08":-4.1,"09":3.0,"10":-3.9,"11":-7.2,"12":10.0,"13":2.0,"14":5.8,"15":-3.6,"16":6.0,"17":3.6,"18":-0.6,"19":-1.4,"20":-5.9,"21":10.4,"22":-8.8,"23":9.9,"24":-1.0,"25":2.7,"26":-0.4,"27":3.2,"28":3.6,"29":5.9,"30":2.5,"31":-4.0,"32":1.2,"33":9.6,"34":3.0,"35":-2.0,"36":8.1,"37":9.4,"38":-2.3,"39":-5.9} as Record<string, number>)[x.id],
       show: !!x.referenceSlot,
     }));
   let doc = initial;
@@ -532,7 +536,12 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
   }
   function add() {
     const scenes = [...p.scenes];
-    scenes.splice(idx + 1, 0, { ...s, id: uid() });
+    scenes.splice(idx + 1, 0, {
+      ...s,
+      id: uid(),
+      focus: p.keepFocus ? [...s.focus] : [],
+      vol: p.keepFocus ? { ...s.vol } : {},
+    });
     commit({ ...p, scenes }, idx + 1);
     check([]);
   }
@@ -908,6 +917,12 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                 {field("右上角标", cell.badge, (badge) => setcell({ badge }))}
                 <div className="row">
                   {field(
+                    "编号色",
+                    cell.numberColor || p.colors?.number || "#101f22",
+                    (numberColor) => setcell({ numberColor }),
+                    "color",
+                  )}
+                  {field(
                     "角标色",
                     cell.color || "#ba3639",
                     (color) => setcell({ color }),
@@ -917,6 +932,12 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                     "底色",
                     cell.bg || "#dde3f5",
                     (bg) => setcell({ bg }),
+                    "color",
+                  )}
+                  {field(
+                    "主文字色",
+                    cell.textColor || p.colors?.cellTitle || "#101f22",
+                    (textColor) => setcell({ textColor }),
                     "color",
                   )}
                 </div>
@@ -957,6 +978,14 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                     移除脸
                   </button>
                 </div>
+                <label className="keep-focus">
+                  <input
+                    type="checkbox"
+                    checked={!!p.keepFocus}
+                    onChange={(event) => layout({ keepFocus: event.target.checked })}
+                  />
+                  <span>新建一幕时保留当前焦点</span>
+                </label>
               </>
             )}
             {tab === "配乐" && (
@@ -1093,7 +1122,7 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                       aria-label="独立配乐音量"
                       type="range"
                       min={0}
-                      max={100}
+                    max={200}
                       value={(s.vol[independent] ?? 1) * 100}
                       onChange={(e) =>
                         scene({
@@ -1140,7 +1169,7 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                     <input
                       type="range"
                       min={0}
-                      max={100}
+                    max={200}
                       value={(s.vol[x] ?? 1) * 100}
                       onChange={(e) =>
                         scene({ vol: { ...s.vol, [x]: +e.target.value / 100 } })
@@ -1191,6 +1220,16 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                   </button>
                 </div>
                 <small>应用到所有幕，放大时自动适应槽位剩余空间。</small>
+                <div className="layout-pair">
+                <section>
+                <h4>文字颜色</h4>
+                <div className="font-grid">
+                  {Object.entries({ body: "正文", emphasis: "强调", number: "槽位编号", cellTitle: "槽位主文字", badge: "槽位角标", group: "分组名称", empty: "空槽问号", kicker: "引题", title: "主标题", phase: "时段", time: "剧情时间", sub: "栏目文字", event: "事件编号", headline: "剧情标题", score: "数值说明" }).map(([key, name]) => (
+                    <div key={key}>{field(name, p.colors?.[key] ?? "#101f22", (value) => layout({ colors: { ...p.colors, [key]: value } }), "color")}</div>
+                  ))}
+                </div>
+                </section>
+                <section>
                 <h4>文字大小</h4>
                 <div className="row">
                   {field(
@@ -1237,6 +1276,8 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                       )}
                     </div>
                   ))}
+                </div>
+                </section>
                 </div>
                 <h4>矩阵布局</h4>
                 <div className="row">

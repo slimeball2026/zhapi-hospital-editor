@@ -1,5 +1,6 @@
 import React from "react";
 export type Face = {
+  trimDb?: number;
   id: string;
   image: string;
   music: string;
@@ -11,6 +12,8 @@ export type Cell = {
   title?: string;
   badge?: string;
   color?: string;
+  textColor?: string;
+  numberColor?: string;
   num?: string;
   bg?: string;
 };
@@ -34,6 +37,8 @@ export type Scene = {
   vol: Record<string, number>;
 };
 export type Project = {
+  colors?: Record<string, string>;
+  keepFocus?: boolean;
   music?: { id: string; name: string; music: string; cue: number }[];
   fonts?: Record<string, number>;
   faceSize?: number;
@@ -94,7 +99,7 @@ export function tracks(p: Project, faces: AudioSource[]) {
       const f = faces.find((x) => x.id === id);
       if (!f) continue;
       const key = k + ":" + f.id,
-        gain = s.vol[k] ?? 1,
+        gain = (s.vol[k] ?? 1) * 10 ** ((f.trimDb ?? 0) / 20),
         prev = clips.find((c) => c.key === key && c.end === t);
       if (prev && prev.gain === gain) prev.end = t + s.d;
       else
@@ -111,24 +116,32 @@ export function tracks(p: Project, faces: AudioSource[]) {
   }
   return clips;
 }
+let context: AudioContext | undefined;
 export function sound(faces: AudioSource[]) {
-  const aud = new Map<string, HTMLAudioElement>();
+  const aud = new Map<string, { audio: HTMLAudioElement; gain: GainNode }>();
   return (clips: ReturnType<typeof tracks>, t: number, speed = 1) => {
     const active = clips.filter((c) => c.start <= t && t < c.end);
-    for (const [k, a] of aud)
+    for (const [k, { audio, gain }] of aud)
       if (!active.some((c) => c.key === k)) {
-        a.pause();
+        audio.pause();
+        gain.disconnect();
         aud.delete(k);
       }
     for (const c of active) {
-      let a = aud.get(c.key);
-      if (!a) {
-        a = new Audio(faces.find((f) => f.id === c.id)!.music);
-        aud.set(c.key, a);
-        a.loop = true;
-        a.play().catch(() => {});
+      let channel = aud.get(c.key);
+      if (!channel) {
+        context ??= new AudioContext();
+        if (context.state === "suspended") void context.resume();
+        const audio = new Audio(faces.find((f) => f.id === c.id)!.music);
+        const gain = context.createGain();
+        context.createMediaElementSource(audio).connect(gain).connect(context.destination);
+        channel = { audio, gain };
+        aud.set(c.key, channel);
+        audio.loop = true;
+        audio.play().catch(() => {});
       }
-      a.volume = c.gain;
+      const { audio: a, gain } = channel;
+      gain.gain.value = c.gain;
       a.playbackRate = speed;
       const pos = (c.cue + t - c.start) % (a.duration || Infinity);
       if (Math.abs(a.currentTime - pos) > 0.12) a.currentTime = pos;
@@ -158,10 +171,10 @@ export function Stage({
   const fx = s.fx,
     phase = Math.floor(t * 10),
     shake = fx === "震动" && t < 0.6;
-  const font = (key: string, wideScale = 0.68) =>
-    p.fonts?.[key]
-      ? { fontSize: p.fonts[key] * (w > h ? wideScale : 1) + "cqw" }
-      : undefined;
+  const font = (key: string, wideScale = 0.68) => ({
+    color: p.colors?.[key] || "#101f22",
+    fontSize: p.fonts?.[key] ? p.fonts[key] * (w > h ? wideScale : 1) + "cqw" : undefined,
+  });
   const text = (k: string, v: string) => (
     <span
       style={font(
@@ -206,10 +219,10 @@ export function Stage({
             <small>{text("event", s.event)}</small>
             <strong>{text("headline", s.headline)}</strong>
             <b>{text("score", s.score)}</b>
-            <p>
+            <p style={font("body")}>
               {s.body
                 .split("**")
-                .map((a, i) => (i % 2 ? <em key={i}>{a}</em> : a))}
+                .map((a, i) => (i % 2 ? <em style={font("emphasis")} key={i}>{a}</em> : a))}
             </p>
             {s.photo && <img src={s.photo} />}
           </article>
@@ -263,12 +276,12 @@ export function Stage({
                         }}
                       >
                         <div>
-                          <b style={font("number", 0.9 / 1.45)}>
+                          <b style={{ ...font("number", 0.9 / 1.45), color: c.numberColor || p.colors?.number || "#101f22" }}>
                             {c.num ?? String(i + 1).padStart(2, "0") + "号"}
                           </b>
                           <b
                             style={{
-                              color: c.color || "#ba3639",
+                              color: c.color || p.colors?.badge || "#ba3639",
                               fontSize:
                                 p.badge * (w > h ? 0.9 / 1.45 : 1) + "cqw",
                             }}
@@ -276,7 +289,7 @@ export function Stage({
                             {c.badge}
                           </b>
                         </div>
-                        <strong style={font("cellTitle", 1.15 / 1.72)}>
+                        <strong style={{ ...font("cellTitle", 1.15 / 1.72), color: c.textColor || p.colors?.cellTitle || "#101f22" }}>
                           {c.title}
                         </strong>
                         {f ? (
