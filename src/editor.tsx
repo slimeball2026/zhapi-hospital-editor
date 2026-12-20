@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
+import { ColorField } from "./ColorField";
 import { version } from "../version.json";
 import {
   Stage,
@@ -228,6 +229,7 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
     return i < 0 ? cards.length : i;
   }
   const [p, set] = useState(doc),
+    [colorPreview, previewColor] = useState<Project | null>(null),
     [idx, at] = useState(0),
     [sel, select] = useState<string[]>([]),
     [checked, check] = useState<string[]>([]),
@@ -301,12 +303,13 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
         e.isComposing ||
         e.altKey ||
         el.isContentEditable ||
-        el.closest("textarea,select,input,audio")
+        el.closest('textarea,select,input:not([type="color"]),audio')
       )
         return;
       const ctrl = e.ctrlKey || e.metaKey;
       if (ctrl && (e.code === "KeyZ" || e.code === "KeyY"))
         history(e.code === "KeyZ" && !e.shiftKey);
+      else if (el.closest('input[type="color"], .color-picker')) return;
       else if (!ctrl && e.key === "Delete" && sel.length && !run)
         clearFaces(sel);
       else if (!ctrl && e.key === "Escape") {
@@ -359,6 +362,7 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
     };
   }, [run, rate, p]);
   function go(i: number, t = start(i)) {
+    previewColor(null);
     listen(false);
     play(false);
     at(i);
@@ -366,6 +370,7 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
     select([]);
   }
   function commit(q: Project, i = idx) {
+    previewColor(null);
     if (q.music?.some((m) => !q.scenes.some((v) => v.musicId === m.id)))
       q = {
         ...q,
@@ -439,21 +444,27 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
       alert("无法读取这首音乐，请选择可播放的音频文件。");
     }
   }
-  function scene(ch: Partial<Scene>) {
-    commit({
+  function withScene(ch: Partial<Scene>) {
+    return {
       ...p,
       scenes: p.scenes.map((v, i) => (i === idx ? { ...s, ...ch } : v)),
-    });
+    };
+  }
+  function scene(ch: Partial<Scene>) {
+    commit(withScene(ch));
+  }
+  function updatedCells(ch: Cell, targets = sel.length ? sel : [k]) {
+    const cells = { ...s.cells };
+    for (const key of targets) cells[key] = { ...cells[key], ...ch };
+    return cells;
   }
   function setcell(
     ch: Cell,
     targets = sel.length ? sel : [k],
     focus = s.focus,
   ) {
-    const cells = { ...s.cells };
-    for (const key of targets) cells[key] = { ...cells[key], ...ch };
     scene({
-      cells,
+      cells: updatedCells(ch, targets),
       focus,
       mode:
         s.mode === "指定" && s.pick !== independent && !focus.includes(s.pick)
@@ -561,6 +572,27 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
       layout({ labels: p.labels.map((a, i) => (i === group ? value : a)) });
     else if (global) layout({ [key]: value });
     else scene({ [key]: value });
+  }
+  function colorField(label: string, value: string, apply: (color: string) => Project) {
+    return (
+      <ColorField
+        label={label}
+        value={value}
+        onPreview={(color) => {
+          play(false);
+          previewColor(color && color !== value.toLowerCase() ? apply(color) : null);
+        }}
+        onCommit={(color) => {
+          if (color === value.toLowerCase()) previewColor(null);
+          else commit(apply(color));
+        }}
+      />
+    );
+  }
+  function cellColor(label: string, key: keyof Cell, fallback: string) {
+    return colorField(label, cell[key] || fallback, (color) =>
+      withScene({ cells: updatedCells({ [key]: color }) }),
+    );
   }
   function field(
     label: string,
@@ -916,30 +948,10 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                 {field("主文字", cell.title, (title) => setcell({ title }))}
                 {field("右上角标", cell.badge, (badge) => setcell({ badge }))}
                 <div className="row">
-                  {field(
-                    "编号色",
-                    cell.numberColor || p.colors?.number || "#101f22",
-                    (numberColor) => setcell({ numberColor }),
-                    "color",
-                  )}
-                  {field(
-                    "角标色",
-                    cell.color || "#ba3639",
-                    (color) => setcell({ color }),
-                    "color",
-                  )}
-                  {field(
-                    "底色",
-                    cell.bg || "#dde3f5",
-                    (bg) => setcell({ bg }),
-                    "color",
-                  )}
-                  {field(
-                    "主文字色",
-                    cell.textColor || p.colors?.cellTitle || "#101f22",
-                    (textColor) => setcell({ textColor }),
-                    "color",
-                  )}
+                  {cellColor("编号色", "numberColor", p.colors?.number || "#101f22")}
+                  {cellColor("角标色", "color", "#ba3639")}
+                  {cellColor("底色", "bg", "#dde3f5")}
+                  {cellColor("主文字色", "textColor", p.colors?.cellTitle || "#101f22")}
                 </div>
                 <div className="row">
                   <button
@@ -1187,12 +1199,7 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                   {pick(p.ratio, Object.keys(dims), (ratio) =>
                     layout({ ratio }),
                   )}
-                  {field(
-                    "背景",
-                    p.paper,
-                    (paper) => layout({ paper }),
-                    "color",
-                  )}
+                  {colorField("背景", p.paper || initial.paper, (paper) => ({ ...p, paper }))}
                 </div>
                 {field("引题", p.kicker, (kicker) => layout({ kicker }))}
                 {field("主标题", p.title, (title) => layout({ title }))}
@@ -1225,7 +1232,7 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                 <h4>文字颜色</h4>
                 <div className="font-grid">
                   {Object.entries({ body: "正文", emphasis: "强调", number: "槽位编号", cellTitle: "槽位主文字", badge: "槽位角标", group: "分组名称", empty: "空槽问号", kicker: "引题", title: "主标题", phase: "时段", time: "剧情时间", sub: "栏目文字", event: "事件编号", headline: "剧情标题", score: "数值说明" }).map(([key, name]) => (
-                    <div key={key}>{field(name, p.colors?.[key] ?? "#101f22", (value) => layout({ colors: { ...p.colors, [key]: value } }), "color")}</div>
+                    <div key={key}>{colorField(name, p.colors?.[key] ?? "#101f22", (value) => ({ ...p, colors: { ...p.colors, [key]: value } }))}</div>
                   ))}
                 </div>
                 </section>
@@ -1429,8 +1436,8 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
               style={{ width: `min(100cqw,${(100 * w) / h}cqh)` }}
             >
               <Stage
-                p={p}
-                s={s}
+                p={colorPreview ?? p}
+                s={colorPreview?.scenes[idx] ?? s}
                 faces={faces}
                 t={pos - start(idx)}
                 sel={run ? [] : sel}

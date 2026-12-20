@@ -59,6 +59,50 @@ input[type="checkbox"] {
 input[type="color"] {
   padding: 2px;
   width: 100%;
+  cursor: pointer;
+}
+.color-picker {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: 244px;
+  padding: 14px;
+  border: 1px solid #d9deda;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px #10231c30;
+  color: #242b30;
+  outline: none;
+}
+.color-plane,
+.color-hue {
+  position: relative;
+  touch-action: none;
+  user-select: none;
+  cursor: crosshair;
+  border-radius: 5px;
+  margin-bottom: 14px;
+}
+.color-plane {
+  height: 144px;
+  background-image: linear-gradient(transparent, black), linear-gradient(90deg, white, transparent);
+}
+.color-hue {
+  height: 14px;
+  background: linear-gradient(90deg, red, yellow, lime, cyan, blue, magenta, red);
+}
+.color-picker i {
+  position: absolute;
+  pointer-events: none;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border: 2px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #0008;
+}
+.color-picker output {
+  flex: 1;
+  font-family: monospace;
 }
 input[type="file"] {
   width: 100%;

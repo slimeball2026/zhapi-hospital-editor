@@ -7,7 +7,7 @@ const root = __dirname,
   out = path.join(root, "out"),
   dir = path.join(out, name),
   zip = path.join(out, `${name}.zip`),
-  baseDir = path.join(out, "幕格编辑器-v1.0.3");
+  baseDir = path.join(out, "幕格编辑器-v1.0.4");
 const RUNTIME_NODE = firstDir([
   process.env.MUGE_NODE_DIR,
   path.join(process.env.USERPROFILE || "", ".cache/codex-runtimes/codex-primary-runtime/dependencies/node/bin"),

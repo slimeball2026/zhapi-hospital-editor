@@ -24,6 +24,79 @@ function get(url) {
       .on("error", no);
   });
 }
+async function checkColorHistory(page) {
+  const picker = page.locator(".color-picker:popover-open");
+  const swatch = (name) => page.getByLabel(name, { exact: true });
+  const background = () => page.locator(".stage").evaluate((node) => node.style.backgroundColor);
+  async function drag(selector, fraction, during) {
+    const box = await picker.locator(selector).boundingBox();
+    const middle = box.y + box.height / 2;
+    await page.mouse.move(box.x + 5, middle);
+    await page.mouse.down();
+    await page.mouse.move(box.x + fraction * box.width, middle, { steps: 16 });
+    if (during) await during();
+    await page.mouse.up();
+  }
+  await page.getByRole("button", { name: "布局", exact: true }).click();
+  const paper = swatch("背景");
+  const original = await background();
+  await paper.click();
+  await drag(".color-plane", 0.8, async () => assert.notEqual(await background(), original));
+  const first = await background();
+  await drag(".color-hue", 0.1);
+  const second = await background();
+  assert.notEqual(first, second);
+  await page.keyboard.press("Control+z");
+  assert.equal(await background(), first);
+  await page.keyboard.press("Control+z");
+  assert.equal(await background(), original);
+  await page.keyboard.press("Control+y");
+  assert.equal(await background(), first);
+  await drag(".color-plane", 0.3, () => page.keyboard.press("Escape"));
+  assert.equal(await background(), first);
+  await page.keyboard.press("Control+Shift+z");
+  assert.equal(await background(), second);
+  await page.keyboard.press("Control+z");
+  await paper.focus();
+  await paper.evaluate((control) => {
+    for (const color of ["#113355", "#447799", "#224466"]) {
+      control.value = color;
+      control.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    control.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  assert.equal(await background(), "rgb(34, 68, 102)");
+  await page.keyboard.press("Control+y");
+  assert.equal(await background(), "rgb(34, 68, 102)");
+  await page.keyboard.press("Control+z");
+  assert.equal(await background(), first);
+  const text = swatch("槽位编号");
+  const textBefore = await text.inputValue();
+  await text.click();
+  await drag(".color-plane", 0.6);
+  assert.notEqual(await text.inputValue(), textBefore);
+  await page.getByTitle("Ctrl+Z").click();
+  assert.equal(await text.inputValue(), textBefore);
+  const cells = page.locator(".cell");
+  await cells.first().click();
+  await cells.nth(1).click({ modifiers: ["Control"] });
+  const colors = () => cells.evaluateAll((nodes) => nodes.slice(0, 2).map((node) => node.style.backgroundColor));
+  const before = await colors();
+  await swatch("底色").click();
+  await drag(".color-plane", 0.5);
+  const after = await colors();
+  assert.notEqual(after[0], before[0]);
+  assert.equal(after[0], after[1]);
+  await page.getByTitle("Ctrl+Z").click();
+  assert.deepEqual(await colors(), before);
+  await page.getByTitle("Ctrl+Y").click();
+  assert.deepEqual(await colors(), after);
+  await page.getByTitle("Ctrl+Z").click();
+  await page.getByTitle("Ctrl+Z").click();
+  assert.equal(await background(), original);
+  await cells.first().click();
+  console.log("调色板：实时预览、连续拖动、取消、多选槽位及逐次撤销重做均正常");
+}
 async function checkFocus(page) {
   const click = (name) => page.getByRole("button", { name, exact: true }).click();
   await click("槽位");
@@ -91,6 +164,7 @@ async function checkFocus(page) {
     await page.goto(url);
     await page.waitForSelector(".cell");
     assert((await page.title()).endsWith(` v${version}`));
+    await checkColorHistory(page);
     await checkFocus(page);
     const example = path.join(pkg, source ? "examples" : ".", "示例工程.json");
     await page.locator('input[accept=".json"]').setInputFiles(example);
