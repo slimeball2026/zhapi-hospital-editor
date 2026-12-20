@@ -1,13 +1,9 @@
-const { server, url, chromium } = require("./server.cjs"),
+const { server, url, chromium } = require("../server.cjs"),
   assert = require("node:assert/strict"),
   os = require("os"),
   path = require("path"),
   fs = require("fs");
-server.on("error", (e) => {
-  if (e.code === "EADDRINUSE") test();
-  else throw e;
-});
-server.listen(17843, "127.0.0.1", test);
+server.listen(Number(new URL(url).port), "127.0.0.1", test);
 async function test() {
   let b;
   try {

@@ -69,10 +69,11 @@ function stop(lines) {
   console.log("");
   process.exit(1);
 }
+const webRoot = fs.existsSync(path.join(root, "src")) ? "src" : ".";
 const missing = [
-  ["index.html", "编辑器页面"],
+  [path.join(webRoot, "index.html"), "编辑器页面"],
   ["version.json", "版本信息"],
-  ["style.css", "界面样式"],
+  [path.join(webRoot, "style.css"), "界面样式"],
   ["dist/editor.js", "编辑器程序"],
   ["预置素材/presets.json", "预置素材清单"],
   ["tools/node_modules/playwright-core/index.js", "导出组件"],

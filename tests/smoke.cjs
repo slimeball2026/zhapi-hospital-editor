@@ -1,9 +1,9 @@
-const { server, url, chromium } = require("./server.cjs"),
+const { server, url, chromium } = require("../server.cjs"),
   fs = require("fs"),
   assert = require("assert"),
   os = require("os"),
   path = require("path");
-server.listen(17843, "127.0.0.1", async () => {
+server.listen(Number(new URL(url).port), "127.0.0.1", async () => {
   let b;
   try {
     b = await chromium.launch({ channel: "msedge" });
@@ -47,16 +47,17 @@ server.listen(17843, "127.0.0.1", async () => {
         await q.close();
       }
     }
-    await p.locator('input[accept=".json"]').setInputFiles('示例工程.json');
+    await p.locator('input[accept=".json"]').setInputFiles('examples/示例工程.json');
     await p.locator('.scene').nth(1).click();
     await btn('配乐');
     await btn('指定');
     await p.locator('input[type=radio]').first().check();
     await btn('自动');
-    await p.screenshot({path:'编辑器预览.png'});
+    fs.mkdirSync('out/smoke', { recursive: true });
+    await p.screenshot({path:'out/smoke/编辑器预览.png'});
     const demo=p.waitForEvent('download',{timeout:45000});
     await btn('导出 MP4');
-    await (await demo).saveAs('示例成片.mp4');
+    await (await demo).saveAs('out/smoke/示例成片.mp4');
   } catch (e) {
     console.error(e);
     process.exitCode = 1;

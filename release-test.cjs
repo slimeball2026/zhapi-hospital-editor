@@ -92,7 +92,8 @@ async function checkFocus(page) {
     await page.waitForSelector(".cell");
     assert((await page.title()).endsWith(` v${version}`));
     await checkFocus(page);
-    await page.locator('input[accept=".json"]').setInputFiles(path.join(pkg, "示例工程.json"));
+    const example = path.join(pkg, source ? "examples" : ".", "示例工程.json");
+    await page.locator('input[accept=".json"]').setInputFiles(example);
     await page.waitForTimeout(1500);
     const scenes = await page.locator(".scene").count();
     console.log("示例工程读取：" + scenes + " 幕");

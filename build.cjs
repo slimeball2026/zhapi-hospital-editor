@@ -6,10 +6,10 @@ const opts = {
   outdir: "dist",
   nodePaths: [require("path").resolve("tools/node_modules")],
 };
-es.buildSync({ ...opts, entryPoints: ["player.tsx"] });
+es.buildSync({ ...opts, entryPoints: ["src/player.tsx"] });
 es.buildSync({
   ...opts,
-  entryPoints: ["editor.tsx"],
+  entryPoints: ["src/editor.tsx"],
   define: {
     REACTIONS: JSON.stringify(
       ["Fire-in-the-hole-1", "Fire-in-the-hole-2", "OMG音效"].map(
@@ -19,6 +19,6 @@ es.buildSync({
       ),
     ),
     PLAYER: JSON.stringify(fs.readFileSync("dist/player.js", "utf8")),
-    STYLE: JSON.stringify(fs.readFileSync("style.css", "utf8")),
+    STYLE: JSON.stringify(fs.readFileSync("src/style.css", "utf8")),
   },
 });

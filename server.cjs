@@ -8,6 +8,7 @@ const fs = require("fs"),
 let port = Number(process.env.MUGE_PORT || 17843),
   url = `http://127.0.0.1:${port}`;
 const presets = require("./预置素材/presets.json").presets;
+const webRoot = fs.existsSync(path.join(__dirname, "src")) ? "src" : ".";
 const files = new Set([
   "index.html",
   "style.css",
@@ -278,7 +279,8 @@ const server = http.createServer(async (req, res) => {
       ".json": "application/json",
     }[path.extname(file)];
     res.setHeader("Content-Type", type);
-    const size = fs.statSync(file).size,
+    const localFile = file === "index.html" || file === "style.css" ? path.join(webRoot, file) : file;
+    const size = fs.statSync(localFile).size,
       range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
     let start = 0,
       end = size - 1;
@@ -294,7 +296,7 @@ const server = http.createServer(async (req, res) => {
       res.setHeader("Content-Range", `bytes ${start}-${end}/${size}`);
     }
     res.setHeader("Content-Length", end - start + 1);
-    fs.createReadStream(file, { start, end }).pipe(res);
+    fs.createReadStream(localFile, { start, end }).pipe(res);
   } catch (e) {
     console.error(e);
     res.writeHead(500);

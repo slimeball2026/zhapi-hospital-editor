@@ -6,7 +6,7 @@
 
 | 层级 | 范围 / 路径 | 授权状态 | 说明 |
 | --- | --- | --- | --- |
-| A. 自有组件 | `core.tsx`、`editor.tsx`、`player.tsx`、`style.css`、`index.html`、`build.cjs`、`server.cjs` 及各 `*.cjs` 脚本、`tsconfig.json`、`tools/package.json`、`tools/package-lock.json`、`*.md`、`启动幕格.cmd`、`示例工程.json`、`编辑器预览.png` 等自写内容 | **MIT** | 由项目作者 Slimeball 拥有版权，适用 [LICENSE](LICENSE)。 |
+| A. 自有组件 | `src/`、`tests/`、`build.cjs`、`server.cjs` 及各 `*.cjs` 脚本、`tsconfig.json`、`tools/package.json`、`tools/package-lock.json`、`*.md`、`启动幕格.cmd`、`examples/示例工程.json`、`docs/编辑器预览.png` 等自写内容 | **MIT** | 由项目作者 Slimeball 拥有版权，适用 [LICENSE](LICENSE)。 |
 | B. 预置素材 | `预置素材/` 全部内容（`faces/`、`music/`、`review/`、`variants/`、`presets.json`、`说明.md`、`预览.png`） | **不适用 MIT，授权状态未确认** | 来源复杂且部分未知，详见 [预置素材说明](预置素材/说明.md)。 |
 | C. 彩蛋音效 | `彩蛋音效/` 全部内容（`Fire-in-the-hole-1.mp3`、`Fire-in-the-hole-2.mp3`、`OMG音效.mp3`） | **不适用 MIT，授权状态未确认** | 来自提供的素材，授权需自行核对。 |
 | D. 第三方开发依赖 | `tools/package.json` 所列依赖及 `npm ci --prefix tools` 安装的 `tools/node_modules/`（不入库） | **各自原有许可** | 主要为 MIT 与 Apache-2.0，详见第 3 节。 |

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { version } from "./version.json";
+import { version } from "../version.json";
 import {
   Stage,
   independent,

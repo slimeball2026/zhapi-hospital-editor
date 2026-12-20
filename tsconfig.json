@@ -14,5 +14,5 @@
       "react-dom/*": ["./tools/node_modules/@types/react-dom/*"]
     }
   },
-  "include": ["*.tsx"]
+  "include": ["src/**/*.tsx"]
 }

@@ -1,11 +1,11 @@
-const {server,url,chromium}=require('./server.cjs'),assert=require('node:assert/strict');
-server.on('error',e=>{if(e.code==='EADDRINUSE')test();else throw e});server.listen(17843,'127.0.0.1',test);
+const {server,url,chromium}=require('../server.cjs'),assert=require('node:assert/strict');
+server.listen(Number(new URL(url).port),'127.0.0.1',test);
 async function test(){let b;try{b=await chromium.launch({channel:'msedge'});const p=await b.newPage();p.setDefaultTimeout(4000);p.on('pageerror',console.error);p.on('dialog',d=>d.accept());await p.addInitScript(()=>{window.sounds=[];window.Audio=class extends Audio{constructor(src){super(src);window.sounds.push(this)}}});await p.goto(url);const btn=name=>p.getByRole('button',{name,exact:true}).click(),key=k=>p.keyboard.press(k),file=p.locator('input[accept="image/*"]'),pic='预置素材/faces/01.png',cell=p.locator('.cell').first(),face=cell.locator('img');
 await file.setInputFiles(pic);await btn('移除插图');assert.equal(await file.inputValue(),'');await file.setInputFiles(pic);await btn('移除插图');
 await cell.click();await p.locator('footer img').first().click();await key('Delete');assert.equal(await face.count(),0);await key('Control+z');assert.equal(await face.count(),1);await key('Control+y');assert.equal(await face.count(),0);await key('Control+z');
 await btn('配乐');await btn('试听本幕');await p.waitForFunction(()=>sounds.some(a=>!a.paused&&a.currentTime>36));await p.locator('.panel input[type=range]').press('Home');await p.waitForFunction(()=>sounds.some(a=>!a.paused&&a.volume===0));await btn('素材');await p.waitForFunction(()=>sounds.every(a=>a.paused));
 await file.setInputFiles(pic);await p.locator('input[accept="audio/*"]').setInputFiles('预置素材/review/AB.m4a');await btn('＋ 添加到工程');await btn('填入槽位');await btn('＋ 下一幕');await btn('素材');await btn('从工程移除');assert.equal(await face.count(),0);await key('Control+z');assert.equal(await face.count(),1);await key('Control+y');await key('PageUp');assert.equal(await face.count(),0);console.log('Passed: photo reset, selection shortcuts, live preview gain, cross-scene removal and history')
-await p.locator('input[accept=".json"]').setInputFiles('示例工程.json');
+await p.locator('input[accept=".json"]').setInputFiles('examples/示例工程.json');
 const cards=p.locator('.scene');
 await cards.nth(2).waitFor();
 const labels=()=>cards.locator('span').allTextContents();

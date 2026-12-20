@@ -45,21 +45,22 @@ function size(target) {
   }
   return sum;
 }
-["index.html", "style.css", "dist/editor.js", "dist/player.js", "预置素材/presets.json"]
-  .forEach(need);
+const releaseFiles = [
+  "src/index.html", "src/style.css", "version.json", "server.cjs", "launcher.cjs",
+  "启动幕格.cmd", "docs/使用说明.md", "docs/编辑器预览.png", "examples/示例工程.json",
+];
+[...releaseFiles, "dist/editor.js", "dist/player.js", "预置素材/presets.json"].forEach(need);
 if (!fs.existsSync(path.join(root, "runtime/node.exe"))) {
   if (!fs.existsSync(RUNTIME_NODE)) fail("找不到可复制的 node.exe，可用 runtime/node.exe 手动放置");
 }
 if (fs.existsSync(dir)) fs.rmSync(dir, { recursive: true, force: true });
 if (fs.existsSync(baseDir)) fs.cpSync(baseDir, dir, { recursive: true });
 else fs.mkdirSync(dir, { recursive: true });
-for (const f of ["index.html", "style.css", "version.json", "server.cjs", "launcher.cjs", "启动幕格.cmd", "使用说明.md"])
-  fs.copyFileSync(path.join(root, f), path.join(dir, f));
+for (const file of releaseFiles)
+  fs.copyFileSync(path.join(root, file), path.join(dir, path.basename(file)));
 copy(path.join(root, "dist"), path.join(dir, "dist"));
 if (fs.existsSync(path.join(root, "assets"))) copy(path.join(root, "assets"), path.join(dir, "assets"));
 copy(path.join(root, "launcher"), path.join(dir, "launcher"));
-for (const f of ["示例工程.json", "编辑器预览.png"])
-  if (fs.existsSync(path.join(root, f))) fs.copyFileSync(path.join(root, f), path.join(dir, f));
 fs.mkdirSync(path.join(dir, "预置素材"), { recursive: true });
 for (const f of ["presets.json", "说明.md", "预览.png"])
   fs.copyFileSync(path.join(root, "预置素材", f), path.join(dir, "预置素材", f));
