@@ -55,7 +55,9 @@ node smoke.cjs             # 端到端测试，会覆盖编辑器预览.png 和�
 
 ## 协议
 
-除 `预置素材/` 和 `彩蛋音效/` 中的素材外，本仓库所有自有组件（源码、样式、构建脚本和文档等）均采用 MIT 协议，详见 [LICENSE](LICENSE)。
+除 `预置素材/` 和 `彩蛋音效/` 中的素材外，本仓库所有自有组件（源码、样式、构建脚本和文档等）均采用 MIT 协议，详见 [LICENSE](LICENSE)。完整的协议分层、第三方依赖许可以及仓库与发布包的区别见 [NOTICE.md](NOTICE.md)。
 
-- `预置素材/` 与 `彩蛋音效/` 中的图片、音乐和音效来自提供的素材，不包含在本项目的 MIT 授权范围内；授权与来源信息见 [预置素材说明](预置素材/说明.md)，公开分发或再利用前请自行核对。
-- `tools/`、`dist/` 等目录中附带的第三方组件遵循各自的许可协议，不适用本项目的 MIT 声明。
+- **预置素材与彩蛋音效**：`预置素材/` 与 `彩蛋音效/` 中的图片、音乐和音效来自提供的素材，来源复杂且部分未知，难以逐一获取授权，不在 MIT 授权范围内；项目采取“若侵权则删除”的处理方式。**用户在获取和使用这些素材时，需自行承担全部合规责任**；在取得权利人授权前，请勿将其用于商业用途，更多说明见 [NOTICE.md](NOTICE.md)。
+- **`tools/`**：仓库只跟踪 `tools/package.json` 与 `tools/package-lock.json`（这两份文件属于自有组件，适用 MIT）；`tools/node_modules/` 不纳入仓库，由 `npm ci --prefix tools` 安装，各依赖按其自身许可分发（当前锁文件中 playwright-core、typescript 为 Apache-2.0，其余 react、react-dom、esbuild、prettier 等为 MIT），不适用本项目的 MIT 声明。
+- **`dist/`**：`dist/editor.js`、`dist/player.js` 是 `node build.cjs` 生成的构建产物，已被 `.gitignore` 忽略、不纳入仓库；它们由本仓库 MIT 源码与 MIT 许可的 React 等运行时依赖打包而成，随发布包分发时其中的第三方部分仍受其原始许可约束，`dist/editor.js` 内嵌的彩蛋音效也不在 MIT 授权范围内。
+- **发布包**：GitHub Release 发布包额外附带 Node.js（MIT）、FFmpeg（GPL v3，仅用于导出 MP4）、playwright-core（Apache-2.0）及 `第三方许可/` 目录，这些内置组件遵循各自的许可协议，不因打包而改变，也不受本项目 MIT 声明覆盖。
