@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.25.12",
+    "playwright-core": "^1.56.1",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "typescript": "^5.9.3"
+  },
+  "devDependencies": {
+    "prettier": "^3.7.4"
+  }
+}

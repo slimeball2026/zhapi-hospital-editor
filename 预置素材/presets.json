@@ -1,0 +1,918 @@
+{
+  "version": 1,
+  "timeUnit": "seconds",
+  "sources": {
+    "short": "hunaoooo版本几何冲刺素材(重置无水印版)微恐.mp4",
+    "long": "hunaoooo版本几何冲刺全音乐.mp4"
+  },
+  "presets": [
+    {
+      "id": "01",
+      "image": "faces/01.png",
+      "imageSource": "short",
+      "imageTime": 0,
+      "size": 456,
+      "background": "#4485f4",
+      "audio": {
+        "duration": 138.614,
+        "file": "music/01.m4a",
+        "mode": "cue",
+        "note": "短版变速",
+        "sourceEnd": 542.8,
+        "sourceStart": 404.2,
+        "startAt": 36.722
+      },
+      "referenceSlot": 1,
+      "shortVideoRange": [
+        0,
+        11.2
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "02",
+      "image": "faces/02.png",
+      "imageSource": "short",
+      "imageTime": 12.166667,
+      "size": 476,
+      "background": "#00ecf9",
+      "variant": {
+        "id": "02",
+        "image": "variants/02.png",
+        "imageSource": "long",
+        "imageTime": 543.625,
+        "size": 408,
+        "background": "#2a75fd"
+      },
+      "audio": {
+        "duration": 203.119,
+        "file": "music/02.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 745.9,
+        "sourceStart": 542.8,
+        "startAt": 0
+      },
+      "referenceSlot": 2,
+      "shortVideoRange": [
+        11.2,
+        20.066667
+      ],
+      "imageNote": "默认无角，变体带角。"
+    },
+    {
+      "id": "03",
+      "image": "faces/03.png",
+      "imageSource": "short",
+      "imageTime": 21.033333,
+      "size": 518,
+      "background": "#a5f3d4",
+      "audio": {
+        "duration": 205.865,
+        "file": "music/03.m4a",
+        "mode": "cue",
+        "note": "短版有轻微速度差",
+        "sourceEnd": 951.76,
+        "sourceStart": 745.9,
+        "startAt": 112.62
+      },
+      "referenceSlot": 3,
+      "shortVideoRange": [
+        20.066667,
+        35.4
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "04",
+      "image": "faces/04.png",
+      "imageSource": "short",
+      "imageTime": 36.366667,
+      "size": 461,
+      "background": "#72e8e7",
+      "audio": {
+        "duration": 188.922,
+        "file": "music/04.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 1140.66,
+        "sourceStart": 951.76,
+        "startAt": 30.161
+      },
+      "referenceSlot": 4,
+      "shortVideoRange": [
+        35.4,
+        48.766667
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "05",
+      "image": "faces/05.png",
+      "imageSource": "short",
+      "imageTime": 49.733333,
+      "size": 466,
+      "background": "#0081fe",
+      "audio": {
+        "duration": 121.649,
+        "file": "music/05.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 1262.29,
+        "sourceStart": 1140.66,
+        "startAt": 0
+      },
+      "referenceSlot": 5,
+      "shortVideoRange": [
+        48.766667,
+        60.033333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "06",
+      "image": "faces/06.png",
+      "imageSource": "short",
+      "imageTime": 61.0,
+      "size": 468,
+      "background": "#42cdf4",
+      "audio": {
+        "duration": 180.044,
+        "file": "music/06.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 1442.33,
+        "sourceStart": 1262.29,
+        "startAt": 0
+      },
+      "referenceSlot": 6,
+      "shortVideoRange": [
+        60.033333,
+        71.2
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "07",
+      "image": "faces/07.png",
+      "imageSource": "short",
+      "imageTime": 72.166667,
+      "size": 468,
+      "background": "#11d992",
+      "audio": {
+        "duration": 228.79,
+        "file": "music/07.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 1671.11,
+        "sourceStart": 1442.33,
+        "startAt": 2.238
+      },
+      "referenceSlot": 7,
+      "shortVideoRange": [
+        71.2,
+        78.533333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "08",
+      "image": "faces/08.png",
+      "imageSource": "short",
+      "imageTime": 79.5,
+      "size": 469,
+      "background": "#41a81f",
+      "audio": {
+        "duration": 142.883,
+        "file": "music/08.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 1813.99,
+        "sourceStart": 1671.11,
+        "startAt": 10.677
+      },
+      "referenceSlot": 8,
+      "shortVideoRange": [
+        78.533333,
+        89.8
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "09",
+      "image": "faces/09.png",
+      "imageSource": "short",
+      "imageTime": 90.766667,
+      "size": 480,
+      "background": "#fee000",
+      "audio": {
+        "duration": 73.61,
+        "file": "music/09.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 1887.6,
+        "sourceStart": 1813.99,
+        "startAt": 0.162
+      },
+      "referenceSlot": 9,
+      "shortVideoRange": [
+        89.8,
+        93.766667
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "10",
+      "image": "faces/10.png",
+      "imageSource": "short",
+      "imageTime": 94.733333,
+      "size": 474,
+      "background": "#fc3400",
+      "audio": {
+        "duration": 269.631,
+        "file": "music/10.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 2157.22,
+        "sourceStart": 1887.6,
+        "startAt": 0
+      },
+      "referenceSlot": 10,
+      "shortVideoRange": [
+        93.766667,
+        106.033333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "11",
+      "image": "faces/11.png",
+      "imageSource": "short",
+      "imageTime": 107.0,
+      "size": 480,
+      "background": "#dc1ffe",
+      "audio": {
+        "duration": 254.107,
+        "file": "music/11.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 2411.32,
+        "sourceStart": 2157.22,
+        "startAt": 0.21
+      },
+      "referenceSlot": 11,
+      "shortVideoRange": [
+        106.033333,
+        115.5
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "12",
+      "image": "faces/12.png",
+      "imageSource": "short",
+      "imageTime": 116.466667,
+      "size": 472,
+      "background": "#0294c0",
+      "audio": {
+        "duration": 70.248,
+        "file": "music/12.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 2481.55,
+        "sourceStart": 2411.32,
+        "startAt": 0
+      },
+      "referenceSlot": 12,
+      "shortVideoRange": [
+        115.5,
+        119.433333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "13",
+      "image": "faces/13.png",
+      "imageSource": "short",
+      "imageTime": 120.4,
+      "size": 495,
+      "background": "#003dbf",
+      "audio": {
+        "duration": 82.913,
+        "file": "music/13.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 2564.45,
+        "sourceStart": 2481.55,
+        "startAt": 0
+      },
+      "referenceSlot": 13,
+      "shortVideoRange": [
+        119.433333,
+        122.7
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "14",
+      "image": "faces/14.png",
+      "imageSource": "short",
+      "imageTime": 123.666667,
+      "size": 504,
+      "background": "#2c23d0",
+      "audio": {
+        "duration": 37.235,
+        "file": "music/14.m4a",
+        "mode": "cue",
+        "note": "短版变速",
+        "sourceEnd": 2601.68,
+        "sourceStart": 2564.45,
+        "startAt": 10.137
+      },
+      "referenceSlot": 14,
+      "shortVideoRange": [
+        122.7,
+        126.633333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "15",
+      "image": "faces/15.png",
+      "imageSource": "short",
+      "imageTime": 127.6,
+      "size": 500,
+      "background": "#911ebd",
+      "audio": {
+        "duration": 122.815,
+        "file": "music/15.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 2724.48,
+        "sourceStart": 2601.68,
+        "startAt": 0.304
+      },
+      "referenceSlot": 15,
+      "shortVideoRange": [
+        126.633333,
+        136.433333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "16",
+      "image": "faces/16.png",
+      "imageSource": "short",
+      "imageTime": 137.4,
+      "size": 507,
+      "background": "#9d3185",
+      "audio": {
+        "duration": 476.908,
+        "file": "music/16.m4a",
+        "mode": "cue",
+        "note": "近似起点，后段节奏有差异",
+        "sourceEnd": 3201.38,
+        "sourceStart": 2724.48,
+        "startAt": 1.42
+      },
+      "referenceSlot": 16,
+      "shortVideoRange": [
+        136.433333,
+        148.133333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "17",
+      "image": "faces/17.png",
+      "imageSource": "short",
+      "imageTime": 149.1,
+      "size": 514,
+      "background": "#db2e22",
+      "audio": {
+        "duration": 60.008,
+        "file": "music/17.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 3261.38,
+        "sourceStart": 3201.38,
+        "startAt": 28.067
+      },
+      "referenceSlot": 17,
+      "shortVideoRange": [
+        148.133333,
+        155.8
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "18",
+      "image": "faces/18.png",
+      "imageSource": "short",
+      "imageTime": 156.766667,
+      "size": 578,
+      "background": "#fe4f38",
+      "audio": {
+        "duration": 136.217,
+        "file": "music/18.m4a",
+        "mode": "cue",
+        "note": "重复节拍，按首段对齐",
+        "sourceEnd": 3397.58,
+        "sourceStart": 3261.38,
+        "startAt": 0
+      },
+      "referenceSlot": 18,
+      "shortVideoRange": [
+        155.8,
+        162.0
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "19",
+      "image": "faces/19.png",
+      "imageSource": "short",
+      "imageTime": 162.966667,
+      "size": 528,
+      "background": "#000000",
+      "audio": {
+        "duration": 60.25,
+        "file": "music/19.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 3457.82,
+        "sourceStart": 3397.58,
+        "startAt": 0
+      },
+      "referenceSlot": 19,
+      "shortVideoRange": [
+        162.0,
+        171.366667
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "20",
+      "image": "faces/20.png",
+      "imageSource": "short",
+      "imageTime": 172.333333,
+      "size": 558,
+      "background": "#3200ff",
+      "audio": {
+        "duration": 184.307,
+        "file": "music/20.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 3642.11,
+        "sourceStart": 3457.82,
+        "startAt": 0
+      },
+      "referenceSlot": 20,
+      "shortVideoRange": [
+        171.366667,
+        177.366667
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "21",
+      "image": "faces/21.png",
+      "imageSource": "short",
+      "imageTime": 178.333333,
+      "size": 548,
+      "background": "#7f1915",
+      "audio": {
+        "duration": 3.012,
+        "file": "music/21.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 3645.12,
+        "sourceStart": 3642.11,
+        "startAt": 0.035
+      },
+      "referenceSlot": 21,
+      "shortVideoRange": [
+        177.366667,
+        180.566667
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "22",
+      "image": "faces/22.png",
+      "imageSource": "short",
+      "imageTime": 181.533333,
+      "size": 552,
+      "background": "#ff003a",
+      "audio": {
+        "duration": 129.941,
+        "file": "music/22.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 3775.05,
+        "sourceStart": 3645.12,
+        "startAt": 26.452
+      },
+      "referenceSlot": 22,
+      "shortVideoRange": [
+        180.566667,
+        191.033333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "23",
+      "image": "faces/23.png",
+      "imageSource": "short",
+      "imageTime": 192.0,
+      "size": 486,
+      "background": "#ea2918",
+      "audio": {
+        "duration": 156.677,
+        "file": "music/23.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 3931.72,
+        "sourceStart": 3775.05,
+        "startAt": 0.421
+      },
+      "referenceSlot": 23,
+      "shortVideoRange": [
+        191.033333,
+        201.333333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "24",
+      "image": "faces/24.png",
+      "imageSource": "short",
+      "imageTime": 202.3,
+      "size": 548,
+      "background": "#fd0015",
+      "audio": {
+        "duration": 120.379,
+        "file": "music/24.m4a",
+        "mode": "cue",
+        "note": "短版约为长版 1.25 倍速",
+        "sourceEnd": 4052.09,
+        "sourceStart": 3931.72,
+        "startAt": 5.736
+      },
+      "referenceSlot": 24,
+      "shortVideoRange": [
+        201.333333,
+        211.033333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "25",
+      "image": "faces/25.png",
+      "imageSource": "short",
+      "imageTime": 212.0,
+      "size": 548,
+      "background": "#4b1b1b",
+      "audio": {
+        "duration": 240.499,
+        "file": "music/25.m4a",
+        "mode": "cue",
+        "note": "疑似变调且存在重复乐句，起点待听审",
+        "shortReference": "review/25-short.m4a",
+        "sourceEnd": 4292.58,
+        "sourceStart": 4052.09,
+        "startAt": 17.227
+      },
+      "referenceSlot": 25,
+      "shortVideoRange": [
+        211.033333,
+        223.666667
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "26",
+      "image": "faces/26.png",
+      "imageSource": "short",
+      "imageTime": 224.633333,
+      "size": 514,
+      "background": "#060400",
+      "audio": {
+        "duration": 332.612,
+        "file": "music/26.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 4625.18,
+        "sourceStart": 4292.58,
+        "startAt": 0.16
+      },
+      "referenceSlot": 26,
+      "shortVideoRange": [
+        223.666667,
+        233.933333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "27",
+      "image": "faces/27.png",
+      "imageSource": "short",
+      "imageTime": 234.9,
+      "size": 576,
+      "background": "#060400",
+      "audio": {
+        "duration": 29.083,
+        "file": "music/27.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 4654.25,
+        "sourceStart": 4625.18,
+        "startAt": 0.012
+      },
+      "referenceSlot": 27,
+      "shortVideoRange": [
+        233.933333,
+        247.9
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "28",
+      "image": "faces/28.png",
+      "imageSource": "short",
+      "imageTime": 248.866667,
+      "size": 600,
+      "background": "#000000",
+      "audio": {
+        "duration": 60.014,
+        "file": "music/28.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 4714.26,
+        "sourceStart": 4654.25,
+        "startAt": 0
+      },
+      "referenceSlot": 28,
+      "shortVideoRange": [
+        247.9,
+        258.2
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "29",
+      "image": "faces/29.png",
+      "imageSource": "short",
+      "imageTime": 259.166667,
+      "size": 478,
+      "background": "#3c3734",
+      "audio": {
+        "duration": 61.351,
+        "file": "music/29.m4a",
+        "mode": "cue",
+        "note": "前段与后段匹配不同重复乐句，按开头对齐，待听审",
+        "shortReference": "review/29-short.m4a",
+        "sourceEnd": 4775.6,
+        "sourceStart": 4714.26,
+        "startAt": 0
+      },
+      "referenceSlot": 29,
+      "shortVideoRange": [
+        258.2,
+        270.466667
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "30",
+      "image": "faces/30.png",
+      "imageSource": "short",
+      "imageTime": 271.433333,
+      "size": 468,
+      "background": "#faaaaf",
+      "audio": {
+        "duration": 77.032,
+        "file": "music/30.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 4852.62,
+        "sourceStart": 4775.6,
+        "startAt": 5.382
+      },
+      "referenceSlot": 30,
+      "shortVideoRange": [
+        270.466667,
+        280.5
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "31",
+      "image": "faces/31.png",
+      "imageSource": "long",
+      "imageTime": 4853.666667,
+      "size": 432,
+      "background": "#0c0c0c",
+      "variant": {
+        "id": "31",
+        "image": "variants/31.png",
+        "imageSource": "short",
+        "imageTime": 281.466667,
+        "size": 565,
+        "background": "#010101"
+      },
+      "audio": {
+        "duration": 259.379,
+        "file": "music/31.m4a",
+        "mode": "cue",
+        "note": "短版变速",
+        "sourceEnd": 5111.99,
+        "sourceStart": 4852.62,
+        "startAt": 4.038
+      },
+      "referenceSlot": 31,
+      "shortVideoRange": [
+        280.5,
+        292.3
+      ],
+      "imageNote": "长版大星更清晰；短版小星外观更贴近参考栏，另存为变体。"
+    },
+    {
+      "id": "32",
+      "image": "faces/32.png",
+      "imageSource": "long",
+      "imageTime": 5112.708333,
+      "size": 336,
+      "background": "#320903",
+      "audio": {
+        "duration": 227.008,
+        "file": "music/32.m4a",
+        "mode": "cue",
+        "note": "短版约为长版 0.945 倍速",
+        "sourceEnd": 5338.99,
+        "sourceStart": 5111.99,
+        "startAt": 37.004
+      },
+      "referenceSlot": null,
+      "shortVideoRange": [
+        292.3,
+        303.7
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "33",
+      "image": "faces/33.png",
+      "imageSource": "short",
+      "imageTime": 304.666667,
+      "size": 526,
+      "background": "#000000",
+      "audio": {
+        "duration": 11.014,
+        "file": "music/33.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 5350,
+        "sourceStart": 5338.99,
+        "startAt": 0
+      },
+      "referenceSlot": null,
+      "shortVideoRange": [
+        303.7,
+        316.733333
+      ],
+      "imageNote": ""
+    },
+    {
+      "id": "34",
+      "image": "faces/34.png",
+      "imageSource": "short",
+      "imageTime": 317.7,
+      "size": 707,
+      "background": "#f53925",
+      "audio": {
+        "duration": 30.12,
+        "file": "music/34.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 5380.12,
+        "sourceStart": 5350,
+        "startAt": 0
+      },
+      "referenceSlot": null,
+      "shortVideoRange": [
+        316.733333,
+        341.633333
+      ],
+      "imageNote": "长版边缘有明显压缩伪影，采用短版。"
+    },
+    {
+      "id": "35",
+      "image": "faces/35.png",
+      "imageSource": "short",
+      "imageTime": 342.6,
+      "size": 711,
+      "background": "#060400",
+      "audio": {
+        "duration": 12.774,
+        "file": "music/35.m4a",
+        "mode": "short-only",
+        "note": "仅短版存在此独立画面及配乐，未复用 34 的音乐",
+        "sourceEnd": 354.4,
+        "sourceStart": 341.6333333333333,
+        "startAt": 0
+      },
+      "referenceSlot": null,
+      "shortVideoRange": [
+        341.633333,
+        354.4
+      ],
+      "imageNote": "原片黑底难以分离边界，沿用同构图 34 的轮廓。"
+    },
+    {
+      "id": "36",
+      "image": "faces/36.png",
+      "imageSource": "short",
+      "imageTime": 355.366667,
+      "size": 692,
+      "background": "#000000",
+      "audio": {
+        "duration": 129.94,
+        "file": "music/36.m4a",
+        "mode": "cue",
+        "note": "短版有明显音高差异，按多段频谱估计起点，待听审",
+        "shortReference": "review/36-short.m4a",
+        "sourceEnd": 5510.05,
+        "sourceStart": 5380.12,
+        "startAt": 3.897
+      },
+      "referenceSlot": 32,
+      "shortVideoRange": [
+        354.4,
+        366.933333
+      ],
+      "imageNote": "长版文字与脸重叠，采用短版，原图偏软。"
+    },
+    {
+      "id": "37",
+      "image": "faces/37.png",
+      "imageSource": "short",
+      "imageTime": 367.9,
+      "size": 714,
+      "background": "#000000",
+      "audio": {
+        "duration": 96.86,
+        "file": "music/37.m4a",
+        "mode": "cue",
+        "note": "",
+        "sourceEnd": 5606.9,
+        "sourceStart": 5510.05,
+        "startAt": 0
+      },
+      "referenceSlot": 33,
+      "shortVideoRange": [
+        366.933333,
+        376.8
+      ],
+      "imageNote": "长版块状失真，短版本身亦偏软。"
+    },
+    {
+      "id": "38",
+      "image": "faces/38.png",
+      "imageSource": "long",
+      "imageTime": 0,
+      "size": 578,
+      "background": "#1d1f6c",
+      "audio": {
+        "duration": 215.691,
+        "file": "music/38.m4a",
+        "mode": "long-only",
+        "note": "长版独有",
+        "sourceEnd": 215.69,
+        "sourceStart": 0,
+        "startAt": 0
+      },
+      "referenceSlot": null,
+      "imageNote": ""
+    },
+    {
+      "id": "39",
+      "image": "faces/39.png",
+      "imageSource": "long",
+      "imageTime": 216.333333,
+      "size": 448,
+      "background": "#285193",
+      "audio": {
+        "duration": 188.524,
+        "file": "music/39.m4a",
+        "mode": "long-only",
+        "note": "长版独有",
+        "sourceEnd": 404.2,
+        "sourceStart": 215.69,
+        "startAt": 0
+      },
+      "referenceSlot": null,
+      "imageNote": ""
+    }
+  ]
+}
