@@ -3,8 +3,11 @@ const fs = require("fs"),
   path = require("path"),
   http = require("http"),
   { spawn, execFileSync } = require("child_process"),
-  { chromium } = require("./tools/node_modules/playwright-core"),
   { version } = require("./version.json");
+let chromium = null;
+try {
+  ({ chromium } = require("./tools/node_modules/playwright-core"));
+} catch {}
 let port = Number(process.env.MUGE_PORT || 17843),
   url = `http://127.0.0.1:${port}`;
 const presets = require("./预置素材/presets.json").presets;
@@ -95,6 +98,7 @@ function ff(args, cwd) {
   });
 }
 async function render({ p, faces, clips, w, h }, dir) {
+  if (!chromium) throw Error("找不到 playwright-core，请先安装依赖或使用完整发布包。");
   if (
     ![
       [1080, 1440],
@@ -131,7 +135,7 @@ async function render({ p, faces, clips, w, h }, dir) {
       (data) => (document.querySelector("#data").textContent = data),
       JSON.stringify({ p, faces: faces.map((f) => ({ ...f, music: "" })) }),
     );
-    await page.addScriptTag({ path: "dist/player.js" });
+    await page.addScriptTag({ path: path.join(__dirname, "dist/player.js") });
     for (const s of p.scenes) {
       const end = time + num(s.d);
       if (end > 14400) throw Error("工程过长");
@@ -171,7 +175,7 @@ async function render({ p, faces, clips, w, h }, dir) {
   for (const [i, c] of clips.entries()) {
     const f = faces.find((x) => x.id === c.id);
     let file = f.music;
-    if (files.has(file) && file.endsWith(".m4a")) file = path.resolve(file);
+    if (files.has(file) && file.endsWith(".m4a")) file = path.resolve(__dirname, file);
     else if (/^data:audio\/[\w.+-]+;base64,/.test(file)) {
       const src = file;
       file = `a${i}.bin`;
@@ -231,7 +235,7 @@ let busy = false;
 const server = http.createServer(async (req, res) => {
   try {
     if (req.headers.host !== `127.0.0.1:${port}`) throw Error("地址不符");
-    const file = decodeURIComponent(req.url.slice(1)) || "index.html";
+    const file = decodeURIComponent(req.url.split("?")[0].slice(1)) || "index.html";
     res.setHeader("Cache-Control", "no-store");
     res.setHeader("X-Muge-Version", version);
     res.setHeader("X-Frame-Options", "DENY");
@@ -279,7 +283,14 @@ const server = http.createServer(async (req, res) => {
       ".json": "application/json",
     }[path.extname(file)];
     res.setHeader("Content-Type", type);
-    const localFile = file === "index.html" || file === "style.css" ? path.join(webRoot, file) : file;
+    const localFile = path.resolve(
+      __dirname,
+      file === "index.html" || file === "style.css" ? path.join(webRoot, file) : file,
+    );
+    if (!fs.existsSync(localFile)) {
+      res.writeHead(404);
+      return res.end();
+    }
     const size = fs.statSync(localFile).size,
       range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
     let start = 0,
@@ -301,6 +312,13 @@ const server = http.createServer(async (req, res) => {
     console.error(e);
     res.writeHead(500);
     res.end(String(e));
+  }
+});
+server.on("listening", () => {
+  const addr = server.address();
+  if (addr && typeof addr === "object") {
+    port = addr.port;
+    url = `http://127.0.0.1:${port}`;
   }
 });
 function open() {
@@ -356,4 +374,4 @@ if (require.main === module) {
     if (!process.env.MUGE_NO_OPEN) open();
   });
 }
-module.exports = { server, url, chromium, edgePath, ffmpegPath };
+module.exports = { server, url, chromium, edgePath, ffmpegPath, findEdge, findFfmpeg, render, ff, getUrl: () => url };

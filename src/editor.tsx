@@ -53,7 +53,7 @@ function StoryFace({ visible, base }: { visible: boolean; base: Face[] }) {
     return () => cancelAnimationFrame(frame);
   }, [visible, playing]);
   function startReaction() {
-    if (playing) return;
+    if (playing || !REACTIONS[round.current]) return;
     const player = audio.current!;
     player.src = REACTIONS[round.current];
     setFace(round.current === 2 ? 12 : 11);
@@ -157,6 +157,7 @@ async function pack(p: Project, list: any[]) {
 function validate(p: Project) {
   if (
     p.version !== 1 ||
+    (p.footerNote !== undefined && typeof p.footerNote !== "string") ||
     (p.music !== undefined &&
       (!Array.isArray(p.music) ||
         !p.music.every(
@@ -183,7 +184,8 @@ function validate(p: Project) {
         typeof s.body !== "string" ||
         !(s.d >= 0.1 && s.d <= 3600) ||
         !Number.isFinite(s.d) ||
-        (s.photo && !s.photo.startsWith("data:image/")),
+        (s.photo && !s.photo.startsWith("data:image/")) ||
+        (s.source !== undefined && typeof s.source !== "string"),
     )
   )
     throw Error("工程格式有误");
@@ -241,7 +243,9 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
     [status, msg] = useState("本地草稿"),
     [busy, lock] = useState(false),
     [editName, rename] = useState(""),
-    [asset, assetSet] = useState("01");
+    [asset, assetSet] = useState("01"),
+    [noticeOpen, setNoticeOpen] = useState(false),
+    [copied, setCopied] = useState(false);
   const previewAudio = useRef<HTMLAudioElement>(null);
   const past = useRef<Project[]>([]),
     future = useRef<Project[]>([]),
@@ -298,6 +302,11 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
   }, [listening, run, tab, audible, from, s.id, s.d, audition]);
   useEffect(() => {
     function keydown(e: KeyboardEvent) {
+      if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key === "Escape" && noticeOpen) {
+        setNoticeOpen(false);
+        e.preventDefault();
+        return;
+      }
       const el = e.target as HTMLElement;
       if (
         e.isComposing ||
@@ -562,8 +571,100 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
     commit({ ...p, scenes }, Math.min(idx, scenes.length - 1));
     check([]);
   }
+  function collectSources(scenes: Scene[]) {
+    const list: string[] = [];
+    const seen = new Set<string>();
+    for (const sc of scenes) {
+      if (sc.id === "credits-scene") continue;
+      const raw = sc.source?.trim();
+      if (!raw) continue;
+      const clean = raw.replace(/^出处[：:]\s*/, "");
+      if (clean && !seen.has(clean)) {
+        seen.add(clean);
+        list.push(clean);
+      }
+    }
+    return list;
+  }
+  function isMedicalProject(proj: Project) {
+    const sample = [proj.kicker, proj.title, proj.sub, ...proj.labels].join(" ");
+    return /[医科院诊病药护]/.test(sample);
+  }
+  function buildBriefTemplate(proj: Project) {
+    const list = collectSources(proj.scenes);
+    const note = isMedicalProject(proj)
+      ? "【科普提示】本视频仅供医学科普参考，如有不适请及时线下就医。"
+      : "【说明】内容基于公开参考资料整理，仅供科普与交流参考。";
+    return [
+      "模板来源：@Ryuvanha (https://space.bilibili.com/111047096)",
+      "",
+      note,
+      "",
+      "【参考出处】",
+      ...(list.length
+        ? list.map((item, i) => `${i + 1}. ${item}`)
+        : ["（请补充各案例实际参考的资料、书籍或文献出处）"]),
+    ].join("\n");
+  }
+  async function copyBriefTemplate() {
+    const text = buildBriefTemplate(p);
+    try {
+      if (!navigator.clipboard?.writeText) throw Error("clipboard unavailable");
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      prompt("请复制以下简介署名与出处模板：", text);
+    }
+  }
+  function upsertCreditsScene() {
+    const list = collectSources(p.scenes);
+    const medical = isMedicalProject(p);
+    const disclaimer = medical
+      ? "本视频仅供医学科普参考，如有不适请及时线下就医。"
+      : "内容基于公开参考资料整理，仅供科普与交流参考。";
+    const body = [
+      "模板原作者：@Ryuvanha（B站 https://space.bilibili.com/111047096 ）",
+      "",
+      "**参考出处：**",
+      ...(list.length
+        ? list.map((item, i) => `${i + 1}. ${item}`)
+        : ["（暂未填写案例出处，请在各幕「本幕出处」栏补充参考资料或信源）"]),
+      "",
+      disclaimer,
+    ].join("\n");
+    const existingIdx = p.scenes.findIndex((v) => v.id === "credits-scene");
+    const existing = existingIdx >= 0 ? p.scenes[existingIdx] : undefined;
+    const credits: Scene = {
+      id: "credits-scene",
+      d: existing?.d ?? 6,
+      time: "END",
+      phase: "片尾致谢",
+      event: "参考出处与二创署名",
+      headline: "参考资料与模板致谢",
+      score: medical ? "医学科普 · 严谨求实" : "模板致谢 · 参考资料",
+      body,
+      photo: existing?.photo ?? "",
+      photoName: existing?.photoName ?? "",
+      source: "",
+      fx: existing?.fx ?? "无",
+      cells: existing?.cells ?? {},
+      focus: existing?.focus ?? [],
+      mode: existing?.mode ?? "静音",
+      pick: existing?.pick ?? "",
+      vol: existing?.vol ?? {},
+      musicId: existing?.musicId,
+    };
+    const scenes =
+      existingIdx >= 0
+        ? p.scenes.map((v, i) => (i === existingIdx ? credits : v))
+        : [...p.scenes, credits];
+    const targetIdx = existingIdx >= 0 ? existingIdx : scenes.length - 1;
+    commit({ ...p, scenes }, targetIdx);
+    check([]);
+  }
   function textEdit(key: string) {
-    const global = ["kicker", "title", "sub"].includes(key),
+    const global = ["kicker", "title", "sub", "footerNote"].includes(key),
       group = key.startsWith("group") ? Number(key.slice(5)) : -1;
     const old = group >= 0 ? p.labels[group] : global ? p[key] : s[key];
     const value = prompt("修改文字", old);
@@ -743,6 +844,7 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
         <button title="Ctrl+Y" onClick={() => history(false)}>
           ↷ 重做
         </button>
+        <button onClick={() => setNoticeOpen(true)}>二创声明</button>
         <span className="space" />
         <small>{busy ? "正在导出，请稍候…" : status}</small>
         {["JSON", "HTML", "MP4"].map((x) => (
@@ -907,6 +1009,11 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                   (body) => scene({ body }),
                   "area",
                 )}
+                {field(
+                  "本幕出处 · 显示于底栏右下（或于片尾标注）",
+                  s.source,
+                  (source) => scene({ source }),
+                )}
                 <label>
                   插图
                   {s.photo && (
@@ -930,6 +1037,20 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                     移除插图
                   </button>
                 )}
+                <div className="creator-tip">
+                  <p>
+                    二创提示：支持医学及各行业题材创作。请确保文本内容真实有据，在每幕底部或视频结尾标明实际出处，并在发布时注明模板原作者{" "}
+                    <b>@Ryuvanha</b>（涉及医学题材请严守医学严谨性，勿戏谑恶搞）。
+                  </p>
+                  <div className="row">
+                    <button onClick={() => setNoticeOpen(true)}>
+                      查看二创声明
+                    </button>
+                    <button onClick={upsertCreditsScene}>
+                      ＋ 片尾致谢与出处幕
+                    </button>
+                  </div>
+                </div>
               </>
             )}
             {tab === "槽位" && (
@@ -1204,6 +1325,11 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
                 {field("引题", p.kicker, (kicker) => layout({ kicker }))}
                 {field("主标题", p.title, (title) => layout({ title }))}
                 {field("栏目文字", p.sub, (sub) => layout({ sub }))}
+                {field(
+                  "底栏左注 · 可选（如：科普改编 · 模板 @Ryuvanha）",
+                  p.footerNote,
+                  (footerNote) => layout({ footerNote }),
+                )}
                 <h4>槽位内难度脸大小</h4>
                 <div className="row">
                   <input
@@ -1491,6 +1617,120 @@ function App({ base, doc }: { base: any[]; doc: Project }) {
           </div>
         </div>
       </div>
+      {noticeOpen && (
+        <div
+          className="notice-backdrop"
+          onClick={() => setNoticeOpen(false)}
+        >
+          <div
+            className="notice-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="notice-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="notice-header">
+              <h3 id="notice-title">
+                《假如你今天在......值班》二创声明与规范
+              </h3>
+              <button
+                className="notice-close"
+                aria-label="关闭"
+                onClick={() => setNoticeOpen(false)}
+              >
+                ×
+              </button>
+            </header>
+            <div className="notice-body">
+              <div className="notice-summary">
+                <div className="notice-author">
+                  <span>模板原作者：</span>
+                  <a
+                    href="https://space.bilibili.com/111047096"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    @Ryuvanha
+                  </a>
+                  <small>（欢迎医学各科室及各行各业题材二创）</small>
+                </div>
+                <ul className="notice-rules">
+                  <li>
+                    ① 文本须真实有据（查阅可靠信源或专业书籍）；
+                  </li>
+                  <li>
+                    ② 视频结尾或每个案例底部须标出实际出处；
+                  </li>
+                  <li>
+                    ③ 请注明模板原作者{" "}
+                    <a
+                      href="https://space.bilibili.com/111047096"
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      @Ryuvanha
+                    </a>
+                    ；
+                  </li>
+                  <li>
+                    ④ 遵守原作者二创声明（涉及医学内容须保持医学严谨性与疾病严肃性，严禁戏谑恶搞误导观众）。
+                  </li>
+                </ul>
+              </div>
+              <div className="notice-actions">
+                <button onClick={copyBriefTemplate}>
+                  {copied ? "✓ 已复制到剪贴板" : "复制简介署名与出处模板"}
+                </button>
+                <button
+                  className="primary"
+                  onClick={() => {
+                    upsertCreditsScene();
+                    setNoticeOpen(false);
+                  }}
+                >
+                  插入片尾致谢与出处幕
+                </button>
+              </div>
+              <article className="notice-text">
+                <h4>《假如你今天在......值班》二创声明</h4>
+                <p>首先，非常感谢大家对这个系列的喜欢和支持！</p>
+                <p>
+                  最近刷到了很多朋友用我的模板制作的二创视频，没想到我这边内科各个科室还没做完，分院倒是已经开了不少了[笑哭]
+                </p>
+                <p>
+                  其实我非常欢迎大家进行二创。医学涉及的领域太多了，光靠我一个人肯定讲不完。也希望更多朋友能参与进来，为医学科普贡献一份力量，让医学知识更加通俗、有趣，更贴近咱们普通人的生活[喜欢]。
+                </p>
+                <p>不过，我在这里有一个要求。</p>
+                <p>
+                  请各位二创作者注意医学的严谨性和疾病的严肃性，请不要以戏谑、恶搞的内容利用我的模板来发布内容，如果是非医学专业的作者，请核查AI生成的内容是否准确，不要误导观众！希望各位作者二创的出发点是为了医学科普[跪了]。
+                </p>
+                <p>
+                  如果你的视频使用了我的模板，尤其是直接套用原版布局，甚至连难度表情都没有更改的朋友们，希望大家能在视频简介或评论区注明模板来源，或者直接 @我 一下。
+                </p>
+                <p>
+                  从最初的创意、画面布局，到病例的呈现方式，再到几个原创表情的设计，都是我利用下班后的时间一点点琢磨出来的。也希望大家能够尊重这份创意，谢谢大家的理解！
+                </p>
+                <p>
+                  其实，做这个系列以来，有很多瞬间让我特别开心。老年科那期，有观众留言说，看完视频后帮助家人避免了潜在的药物不良反应；精神科那期，大家在评论区互相倾诉、排解情绪，也让更多人科学地认识了精神疾病。还有每次我埋下的彩蛋，总能被你们准确猜中。
+                </p>
+                <p>
+                  这些都让我真切地感受到，我做的内容确实在帮助大家。这让我非常兴奋，我会继续为大家产出优质内容的！😘😘。
+                </p>
+                <p>
+                  也跟新来的观众介绍一下自己。虽然大家都叫我「扎啤医院院长」或者「胡闹病房院长」，但我目前还是一名规培生，白天要上临床，有时还要值班。只有晚上才有时间制作视频，所以更新会稍微慢一些。我会尽量保持两到三天更新一期。
+                </p>
+                <p>今晚就会有新的一期和大家见面！</p>
+                <p>
+                  无论是在我这里，还是在其他二创作者那里，都希望大家看得开心，也能有所收获。
+                </p>
+                <p>
+                  最后，大家去各个分院串门的时候，也别忘了回来看看我啊，毕竟这里还在持续营业！[大笑]
+                </p>
+              </article>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }

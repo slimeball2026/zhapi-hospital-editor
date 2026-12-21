@@ -29,6 +29,7 @@ export type Scene = {
   body: string;
   photo: string;
   photoName?: string;
+  source?: string;
   fx: string;
   cells: Record<string, Cell>;
   focus: string[];
@@ -39,6 +40,7 @@ export type Scene = {
 export type Project = {
   colors?: Record<string, string>;
   keepFocus?: boolean;
+  footerNote?: string;
   music?: { id: string; name: string; music: string; cue: number }[];
   fonts?: Record<string, number>;
   faceSize?: number;
@@ -172,7 +174,7 @@ export function Stage({
     phase = Math.floor(t * 10),
     shake = fx === "震动" && t < 0.6;
   const font = (key: string, wideScale = 0.68) => ({
-    color: p.colors?.[key] || "#101f22",
+    color: p.colors?.[key] || (key === "source" ? "#4a5a5c" : "#101f22"),
     fontSize: p.fonts?.[key] ? p.fonts[key] * (w > h ? wideScale : 1) + "cqw" : undefined,
   });
   const text = (k: string, v: string) => (
@@ -329,6 +331,24 @@ export function Stage({
               />
             ))}
         </footer>
+        {(p.footerNote?.trim() || s.source?.trim()) && (
+          <div className="sheet-caption">
+            <span
+              className="footer-note"
+              style={font("source", 0.68)}
+              onDoubleClick={() => rename?.("footerNote")}
+            >
+              {p.footerNote?.trim() || ""}
+            </span>
+            <span
+              className="case-source"
+              style={font("source", 0.68)}
+              onDoubleClick={() => rename?.("source")}
+            >
+              {s.source?.trim() || ""}
+            </span>
+          </div>
+        )}
       </div>
       {fx === "黑屏" && <div className="veil" />}
       {fx === "警报" && (
