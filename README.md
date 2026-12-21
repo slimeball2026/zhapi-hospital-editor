@@ -47,6 +47,12 @@ node server.cjs
 
 提供 `get_guidelines`、`list_presets`、`create_project`、`validate_project`、`render_scene_preview`、`render_video` 六个工具。AI 创作与二创规范详见 [AGENT.md](AGENT.md)（标明实际出处、文本真实有据、标注模板原作者 [@Ryuvanha](https://space.bilibili.com/111047096) 并遵守原作者二创声明）。
 
+## v1.1.0 更新
+
+- 新增本地 MCP 服务（`mcp-server.cjs`、`mcp-core.cjs`），支持 AI 按真实信源自动编排分幕打点、校验工程、预览单幕与导出 MP4、HTML、JSON 和简介文案。
+- 画布底栏新增出处标注与二创声明展示，顶栏可查看原作者二创要求、复制简介署名模板或插入片尾致谢与出处幕。
+- 附带 AI 创作规范 [AGENT.md](AGENT.md) 与 MCP 协议/多题材测试。
+
 ## 仓库结构
 
 | 文件 | 用途 |
